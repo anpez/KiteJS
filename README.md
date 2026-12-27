@@ -1,139 +1,129 @@
-# KiteJS
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="art/readme/hero-dark.svg">
+    <img src="art/readme/hero-light.svg" width="100%" alt="KiteJS, a JavaScript engine for Kotlin Multiplatform. Kotlin and JavaScript talk to each other: Kotlin evaluates 6 * 7 and gets 42, and JavaScript calls the Kotlin function greet. Two engines: Rhino, pure Kotlin, and QuickJS, compiled C and faster. The artifacts are io.github.yuroyami:kitejs-rhino and kitejs-quickjs, version 0.9.1. Targets: Android, iOS, macOS, JVM, Linux, Windows, JS and Wasm.">
+  </picture>
+</p>
 
-A JavaScript engine for Kotlin Multiplatform, with two engines behind one API:
-[Mozilla Rhino](https://github.com/mozilla/rhino)'s interpreter ported to common Kotlin, and
-[QuickJS-ng](https://github.com/quickjs-ng/quickjs) compiled into each target. Either one runs the
-same script the same way on every target.
+<p align="center">
+  A JavaScript engine for Kotlin Multiplatform.<br>
+  It runs scripts inside your app, from <code>commonMain</code>, without a browser or a web view.
+</p>
 
-<sub>AI tools wrote much of the code, tests and documentation in this project, under the
-direction and review of its author.</sub>
+<p align="center">
+  <sub>AI tools wrote much of the code, tests and documentation in this project, under the
+  direction and review of its author.</sub>
+</p>
 
-**[Documentation](https://yuroyami.github.io/KiteJS/)** ·
-[Getting started](https://yuroyami.github.io/KiteJS/getting-started/) ·
-[Choosing an engine](https://yuroyami.github.io/KiteJS/engines/) ·
-[Binding host objects](https://yuroyami.github.io/KiteJS/host-objects/) ·
-[Differences from a browser](https://yuroyami.github.io/KiteJS/differences/) ·
-[API reference](https://yuroyami.github.io/KiteJS/api/)
+<p align="center">
+  <a href="https://central.sonatype.com/artifact/io.github.yuroyami/kitejs-rhino"><img src="https://img.shields.io/maven-central/v/io.github.yuroyami/kitejs-rhino?label=Maven%20Central" alt="Maven Central"></a>
+  <a href="https://yuroyami.github.io/KiteJS/"><img src="https://img.shields.io/badge/docs-yuroyami.github.io-1f6feb" alt="Docs"></a>
+  <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 2.5.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MPL--2.0-blue" alt="License: MPL-2.0"></a>
+</p>
 
-```kotlin
-KiteJs(QuickJs) { instructionBudget = 5_000_000 }.use { js ->
-    js.global.function<Double, Double, Double>("hypot") { a, b -> hypot(a, b) }
-    js.global.obj("document") {
-        property("title", "Untitled")
-        getter("readyState") { "complete" }
-    }
-    println(js.evaluate("document.title + ':' + hypot(3, 4)").asString())
-}
-// Untitled:5
-```
+<p align="center">
+  <b><a href="https://yuroyami.github.io/KiteJS/">Documentation</a></b> ·
+  <a href="https://yuroyami.github.io/KiteJS/api/">API reference</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-Swap `QuickJs` for `Rhino` and nothing else changes: the values, the host bindings, the promises
-and the errors behave the same on both.
+## Pick an engine
 
-## Two engines
+KiteJS has two engines behind one API. You can change the engine later and keep your code.
 
-**Rhino** is common Kotlin all the way down. There is no native library to ship and no code
-generation at runtime, and the parser, the regular expressions, the date arithmetic and the
-number formatting are all computed inside the engine. It runs ES5.1 and most of ES2015 and later:
-`let` and `const`, arrow functions, destructuring, classes with private and static members,
-`Symbol`, `Map`, `Set`, generators, `Promise`, async functions, async generators and `for await`,
-iterator helpers, `Proxy`, `Reflect`, `BigInt`, `WeakRef`, typed arrays over resizable and shared
-buffers with `Atomics`, optional chaining, the full regular expression syntax and ES
-modules.
+| | Rhino | QuickJS |
+| --- | --- | --- |
+| **What it is** | Mozilla Rhino, ported to Kotlin | QuickJS-ng, a C engine, compiled for each platform |
+| **Speed** | Slower | 3 to 12 times faster in our tests on the JVM |
+| **JavaScript** | ES5.1 and most of ES2015 and later | ES2023 and most of what came after |
+| **Native code** | None | About 1 MB for each platform |
+| **Memory limit** | No | Yes |
 
-**QuickJS** is QuickJS-ng 0.19.0, the C engine, compiled in: a static library on Kotlin/Native, a
-JNI library inside the jar, a JNI library per ABI on Android (in the `kitejs-quickjs-android-natives`
-jar that comes with it), and a WebAssembly module on JavaScript and Wasm. It runs
-ES2023 and most of what came after, it was between 3 and 12 times faster than Rhino on the JVM in
-our measurements, and it can cap the memory a script takes. It adds about 1 MB of native code per
-platform, about 360 KB gzipped on the web.
+Take Rhino for small scripts and an app without native code. Take QuickJS when speed matters.
+[Choosing an engine](docs/engines.md) compares them in full.
 
-[Choosing an engine](https://yuroyami.github.io/KiteJS/engines/) compares them in full.
-
-Binding your own functions and objects uses lambdas and property references, not reflection, so
-it behaves identically on every target and on both engines.
-
-## Targets
-
-JVM (bytecode 11), Android, iOS, macOS, JavaScript, WebAssembly, Linux (x64 and arm64) and
-Windows, for both engines.
-
-## Installing it
-
-KiteJS is on Maven Central. Add the engine you want, or both:
+## Install
 
 ```kotlin
-// build.gradle.kts
 commonMain.dependencies {
-    implementation("io.github.yuroyami:kitejs-rhino:0.9.1")       // KiteJs(Rhino)
-    implementation("io.github.yuroyami:kitejs-quickjs:0.9.1")     // KiteJs(QuickJs)
-    implementation("io.github.yuroyami:kitejs-coroutines:0.9.1")  // optional
+    implementation("io.github.yuroyami:kitejs-rhino:0.9.1")
+    // or
+    implementation("io.github.yuroyami:kitejs-quickjs:0.9.1")
 }
 ```
 
-With the Kotlin Toolchain (`module.yaml`):
+A multiplatform project needs Kotlin 2.5.0 or newer. The web needs [one more step](#good-to-know).
+[Getting started](docs/getting-started.md) covers the Kotlin Toolchain, older Kotlin versions, Java and Swift.
 
-```yaml
-dependencies:
-  - io.github.yuroyami:kitejs-rhino:0.9.1
-  - io.github.yuroyami:kitejs-quickjs:0.9.1
-  - io.github.yuroyami:kitejs-coroutines:0.9.1
+## Run a script
+
+```kotlin
+KiteJs(Rhino).use { js ->
+    val answer = js.evaluate("[1, 2, 3].map(n => n * 2).join()")
+    println(answer.asString()) // 2,4,6
+}
 ```
 
-A multiplatform project needs Kotlin 2.5.0 or newer with Gradle, or the Kotlin Toolchain 0.15.0 or
-newer. Older versions cannot read the Kotlin Archive format (KAR) of these libraries. A plain JVM or
-Android project with an older Kotlin can depend on the artifacts that end in `-jvm` or `-android`,
-such as `kitejs-rhino-jvm`.
+For the other engine, write `KiteJs(QuickJs)`. The rest stays the same.
 
-On JavaScript and Wasm, add the npm package `@js-joda/timezone` too, or only UTC and fixed offsets
-work in `Date` ([Dates and time zones](https://yuroyami.github.io/KiteJS/dates-and-time-zones/)).
+## Give the script your own functions
 
-The last artifact puts either engine behind suspending functions: awaiting a promise, handing a
-`Deferred` to a script, host functions that suspend, and cancellation that stops a running
-script. The `kitejs` artifact from earlier releases still works and brings Rhino with it, along
-with the old `KiteJs { }`, which now opens Rhino and is deprecated in favour of `KiteJs(Rhino) { }`.
-
-On JavaScript and Wasm, QuickJS has to compile its WebAssembly module before the first engine
-opens: call `QuickJs.load()` once and await it. Everywhere else it returns at once.
-
-## Correctness
-
-Both engines run one contract suite, on every target, that pins down how the API behaves.
-
-Rhino's test262 parity run (`python3 tools/test262.py parity`) compares a pinned test262 corpus
-with upstream Rhino, recording intentional differences separately. Agreement includes tests both
-engines fail; it is a compatibility check, not a claim that every case conforms to ECMAScript.
-
-Corpus replay is separate from the ordinary test suite and must be requested with
-`python3 tools/test262.py replay`. Missing or mismatched inputs fail that requested run. The
-dedicated workflow replays one versioned artifact across its platform matrix and records executed
-counts and known differences per target. Coverage is established by those run results; the regular platform tests
-alone do not establish corpus coverage. See [Contributing](CONTRIBUTING.md#tests-and-test262-coverage) for the commands.
-
-## Building
-
-KiteJS builds with the [Kotlin Toolchain](https://github.com/JetBrains/kotlin-toolchain). The
-`kotlin` script in the root downloads it on the first run, with the JDK, Kotlin/Native and Node that
-it needs.
-
-```sh
-./kotlin build                       # every platform this machine can build
-./kotlin test -p jvm -p android      # the tests on the platforms you name
-python3 tools/web-tests/run.py       # the JavaScript and Wasm tests, in Node
-./kotlin check abi klibAbi           # the public API against the dumps in each module's api/ folder
-./kotlin do dokka && ./kotlin do dokkaSite   # the API reference, in build/dokka/html
+```kotlin
+KiteJs(Rhino).use { js ->
+    js.global.function<String, String>("greet") { name -> "Hello, $name" }
+    println(js.evaluate("greet('Kotlin')").asString()) // Hello, Kotlin
+}
 ```
 
-Name the platforms for `./kotlin test`. Without `-p` it also runs the Wasm tests in headless Chrome,
-and there only kitejs-api passes: the other modules import the npm package `@js-joda/timezone`,
-which the toolchain cannot add to its browser page. `./kotlin check abi klibAbi` needs a build of
-every platform first.
+A script reaches only what you give it. It has no files, no network and no access to your classes.
+You can also [share properties and objects](docs/host-objects.md).
 
-kitejs-quickjs compiles C code, so it needs [zig](https://ziglang.org) on the `PATH`, and for Android
-an NDK in `ANDROID_NDK_HOME` or in the Android SDK. [Contributing](CONTRIBUTING.md#run-the-tests) has the details.
+## Stop a script that never ends
 
-## Licence
+```kotlin
+KiteJs(Rhino) { instructionBudget = 5_000_000 }.use { js ->
+    js.evaluate("while (true) {}") // throws JsEngineError
+}
+```
 
-MPL-2.0, because KiteJS is a derivative of [Mozilla Rhino](https://github.com/mozilla/rhino).
-QuickJS-ng, which kitejs-quickjs carries in `kitejs-quickjs/native/quickjs`, keeps its MIT licence.
-See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+You can also stop a script at a deadline or from a button. [Limits and safety](docs/limits.md) shows how to run
+scripts that you do not trust.
+
+## Guides
+
+| I want to | Read |
+| --- | --- |
+| Set up a project | [Getting started](docs/getting-started.md) |
+| Choose between Rhino and QuickJS | [Choosing an engine](docs/engines.md) |
+| Read results, catch errors, use modules | [Evaluating scripts](docs/evaluating.md) |
+| Share Kotlin functions and objects | [Binding host objects](docs/host-objects.md) |
+| Use promises and `suspend` functions | [Promises and coroutines](docs/promises-and-coroutines.md) |
+| Limit time, work and memory | [Limits and safety](docs/limits.md) |
+| Control the clock and the time zone | [Dates and time zones](docs/dates-and-time-zones.md) |
+| Know what a browser has and KiteJS does not | [Differences from a browser](docs/differences.md) |
+
+## Good to know
+
+- KiteJS is not at 1.0 yet, so the API can still change.
+- It runs JavaScript, not web pages. There is no `document`, `fetch` or `setTimeout` unless you add them.
+- Use an engine only on the thread that opened it. The `kitejs-coroutines` artifact takes care of this for you.
+- On JS and Wasm, call `QuickJs.load()` once before you open QuickJS.
+- On JS and Wasm, add the npm package [`@js-joda/timezone`](docs/dates-and-time-zones.md#javascript-and-webassembly-need-one-npm-package).
+  Without it, dates know only UTC and fixed offsets.
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) covers the build, the tests and the comparison with the original Rhino. Bugs and
+missing features are in the [issues](https://github.com/yuroyami/KiteJS/issues). For a security problem, read
+[SECURITY.md](SECURITY.md).
+
+## License
+
+KiteJS is MPL-2.0, because it is a derivative of [Mozilla Rhino](https://github.com/mozilla/rhino).
+[QuickJS-ng](https://github.com/quickjs-ng/quickjs), inside `kitejs-quickjs`, keeps its MIT license.
+[NOTICE](NOTICE) lists every part.
+
+Part of the Kite family: [KitePDF](https://github.com/yuroyami/KitePDF),
+[ArchiveKodec](https://github.com/yuroyami/ArchiveKodec) and
+[KiteAudio](https://github.com/yuroyami/KiteAudio).

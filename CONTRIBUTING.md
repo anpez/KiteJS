@@ -10,6 +10,18 @@
 - Write the failing test first.
 - No em dashes in any file, comment, string or commit message.
 
+## Build
+
+KiteJS builds with the [Kotlin Toolchain](https://github.com/JetBrains/kotlin-toolchain). The `kotlin` script in the root downloads it on the first run, with the JDK, Kotlin/Native and Node that it needs.
+
+```sh
+./kotlin build                               # every platform this machine can build
+./kotlin check abi klibAbi                   # the public API against the dumps in the api/ folder of each module
+./kotlin do dokka && ./kotlin do dokkaSite   # the API reference, in build/dokka/html
+```
+
+`./kotlin check abi klibAbi` needs a build of every platform first.
+
 ## Tests and test262 coverage
 
 `./kotlin test` runs the regression and API suites on the JVM, in the Android host tests and on the native platforms that the machine can build. `tools/web-tests/run.py` runs the same suites on JavaScript and Wasm in Node. Neither one replays the test262 corpus. A green build is not evidence of corpus coverage.
